@@ -1,0 +1,77 @@
+services:
+  ea-nation-server:
+    image: ea-nation-server:latest
+    container_name: ea-nation-server
+    networks:
+      ppsspp-network:
+        ipv4_address: 172.20.0.5
+    ports:
+      - "30980:30980"
+    environment:
+      - LOGS=./logs
+      - TCP_DEBUG_ENABLED=true
+      - TCP_HOST_IP=172.20.0.5
+      - SPRING_PROFILES_ACTIVE=dev
+    hostname: ea-nation-server
+
+  ppsspp-client-1:
+    build: .
+    container_name: ppsspp-client-1
+    command: ["/usr/local/bin/ppsspp-wrapper"]
+    networks:
+      ppsspp-network:
+        ipv4_address: 172.20.0.10
+    hostname: ppsspp-client-1
+    extra_hosts:
+      - "pspnfs06.ea.com:172.20.0.5"
+    environment:
+      - DISPLAY=172.23.64.1:0
+    volumes:
+      - ./ppsspp:/opt/ppsspp:ro
+      - ./memstick:/root/.config/ppsspp
+    depends_on:
+      - ea-nation-server
+
+  ppsspp-client-2:
+    build: .
+    container_name: ppsspp-client-2
+    command: ["/usr/local/bin/ppsspp-wrapper"]
+    networks:
+      ppsspp-network:
+        ipv4_address: 172.20.0.11
+    hostname: ppsspp-client-2
+    extra_hosts:
+      - "pspnfs06.ea.com:172.20.0.5"
+    environment:
+      - DISPLAY=172.23.64.1:0
+    volumes:
+      - ./ppsspp:/opt/ppsspp:ro
+      - ./memstick:/root/.config/ppsspp
+    depends_on:
+      - ea-nation-server
+
+  ppsspp-client-3:
+    build: .
+    container_name: ppsspp-client-3
+    command: ["/usr/local/bin/ppsspp-wrapper"]
+    networks:
+      ppsspp-network:
+        ipv4_address: 172.20.0.12
+    hostname: ppsspp-client-3
+    extra_hosts:
+      - "pspnfs06.ea.com:172.20.0.5"
+    environment:
+      - DISPLAY=172.23.64.1:0
+    volumes:
+      - ./ppsspp:/opt/ppsspp:ro
+      - ./memstick:/root/.config/ppsspp
+    depends_on:
+      - ea-nation-server
+
+networks:
+  ppsspp-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
